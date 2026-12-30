@@ -20,3 +20,6 @@ upload() {
 upload "index.html" "text/html; charset=utf-8"
 upload "app.js" "application/javascript; charset=utf-8"
 upload "styles.css" "text/css; charset=utf-8"
+upload "assets/fonts/manrope-lat.woff2" "font/woff2"
+upload "assets/fonts/manrope-cyr.woff2" "font/woff2"
+upload "assets/fonts/manrope-cyr-ext.woff2" "font/woff2"

@@ -16,7 +16,7 @@ browser
    |
    v
 API Gateway (guestbook-gateway, HTTPS)
-   |-- /, /app.js, /styles.css --> Object Storage bucket (private, service account access)
+   |-- /, /app.js, /styles.css, /assets/fonts/*.woff2 --> Object Storage bucket (private, service account access)
    |-- /api/* --> Cloud Functions, canary 50%
                    |-- stable --> guestbook-api-a (replica-a)
                    `-- canary --> guestbook-api-b (replica-b)
@@ -28,6 +28,8 @@ API Gateway (guestbook-gateway, HTTPS)
 ```
 
 Every JSON response includes `replica`, `backend_version` and `timestamp`. The UI shows the frontend version (`FRONTEND_VERSION` in `frontend/app.js`) and the last backend replica and version. The "Проверить распределение" button sends 12 health requests and prints which replica and version answered each one.
+
+The interface uses neutral zinc surfaces, locally served Manrope fonts (`frontend/assets/fonts/`, SIL Open Font License 1.1), a dark default theme and a light theme switch stored in `localStorage`.
 
 ## API
 
@@ -94,7 +96,7 @@ What each script does:
 
 1. `init-ydb` resolves the YDB endpoint and database from `yc ydb database get`, gets an IAM token, runs `scripts/init_ydb.py` to create the `messages` table and prints the row count.
 2. `update-functions` zips `backend/app.py` and `backend/requirements.txt`, creates/updates both functions with `python312`, entrypoint `app.handler`, 256 MB memory, 15 s timeout, and per-replica `REPLICA_ID` / `BACKEND_VERSION` environment variables.
-3. `update-frontend` uploads `index.html`, `app.js`, `styles.css` to the bucket with explicit content types. The bucket remains private.
+3. `update-frontend` uploads `index.html`, `app.js`, `styles.css` and the three Manrope WOFF2 files to the bucket with explicit content types. The bucket remains private.
 4. `deploy-gateway` renders `infra/api-gateway.yaml.template` into `build/api-gateway.yaml`, creates or updates the API Gateway and sets the canary weight and `function_id` canary variable to replica B.
 
 ### Serverless Containers alternative
@@ -122,7 +124,7 @@ The script builds `backend/Dockerfile` (`python:3.12-slim`), pushes `guestbook-a
 
 ```text
 backend/            API handler, HTTP wrapper and Dockerfile
-frontend/           static UI (HTML, CSS, JS)
+frontend/           static UI (HTML, CSS, JS and local Manrope fonts)
 infra/              API Gateway OpenAPI template
 scripts/            YDB schema, functions, frontend, gateway and containers scripts
 ```

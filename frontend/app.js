@@ -1,8 +1,10 @@
 (() => {
   "use strict";
 
-  const FRONTEND_VERSION = "1.0.0";
+  const FRONTEND_VERSION = "1.1.0";
   const PROBE_REQUESTS = 12;
+  const THEME_KEY = "guestbook.theme";
+  const THEME_COLORS = { dark: "#0a0a0a", light: "#ffffff" };
 
   const els = {
     form: document.getElementById("message-form"),
@@ -265,7 +267,29 @@
 
   els.probeButton.addEventListener("click", runProbe);
 
-  els.frontendVersionBadge.textContent = `Фронтенд v${FRONTEND_VERSION}`;
+  function applyTheme(theme, persist) {
+    const next = theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", THEME_COLORS[next]);
+    document.querySelectorAll("[data-theme-btn]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.getAttribute("data-theme-btn") === next));
+    });
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch (error) {
+        /* storage is optional */
+      }
+    }
+  }
+
+  document.querySelectorAll("[data-theme-btn]").forEach((button) => {
+    button.addEventListener("click", () => applyTheme(button.getAttribute("data-theme-btn"), true));
+  });
+  applyTheme(document.documentElement.getAttribute("data-theme") || "dark", false);
+
+  els.frontendVersionBadge.textContent = `v${FRONTEND_VERSION}`;
   document.querySelectorAll("[data-frontend-version]:not(body)").forEach((node) => {
     node.textContent = FRONTEND_VERSION;
   });

@@ -35,6 +35,30 @@ paths:
         bucket: __BUCKET__
         object: styles.css
         service_account_id: __SERVICE_ACCOUNT_ID__
+  /assets/fonts/manrope-lat.woff2:
+    get:
+      operationId: fontManropeLat
+      x-yc-apigateway-integration:
+        type: object_storage
+        bucket: __BUCKET__
+        object: assets/fonts/manrope-lat.woff2
+        service_account_id: __SERVICE_ACCOUNT_ID__
+  /assets/fonts/manrope-cyr.woff2:
+    get:
+      operationId: fontManropeCyr
+      x-yc-apigateway-integration:
+        type: object_storage
+        bucket: __BUCKET__
+        object: assets/fonts/manrope-cyr.woff2
+        service_account_id: __SERVICE_ACCOUNT_ID__
+  /assets/fonts/manrope-cyr-ext.woff2:
+    get:
+      operationId: fontManropeCyrExt
+      x-yc-apigateway-integration:
+        type: object_storage
+        bucket: __BUCKET__
+        object: assets/fonts/manrope-cyr-ext.woff2
+        service_account_id: __SERVICE_ACCOUNT_ID__
   /api/{proxy+}:
     x-yc-apigateway-any-method:
       operationId: api
