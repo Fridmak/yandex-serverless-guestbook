@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Гостевая книга на serverless-стеке Yandex Cloud: API Gateway, Cloud Functions и Serverless YDB.">
+  <title>Гостевая книга — Serverless на Yandex Cloud</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231a1b1f'/%3E%3Cpath d='M18 20h28v6H18zm0 11h20v6H18zm0 11h14v6H18z' fill='%23f4efe4'/%3E%3Ccircle cx='47' cy='44' r='6' fill='%23e8552d'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-frontend-version="1.0.0">
+  <div class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Гостевая книга — на главную">
+        <span class="brand-mark" aria-hidden="true">GB</span>
+        <span class="brand-copy">
+          <strong>Гостевая книга</strong>
+          <span>serverless / Yandex Cloud</span>
+        </span>
+      </a>
+      <div class="topbar-meta">
+        <span class="pill pill-cloud">Object Storage · API Gateway · Functions · YDB</span>
+        <span class="pill pill-version" id="frontend-version-badge">Фронтенд v1.0.0</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Публичный HTTPS-домен Yandex Cloud</p>
+          <h1>Оставьте след.<br><em>Он переживёт реплики.</em></h1>
+          <p class="lede">
+            Статический фронтенд лежит в Object Storage, запросы проходят через API Gateway
+            с канареечным релизом 50/50, попадают в две реплики Cloud Functions и сохраняются
+            в Serverless YDB.
+          </p>
+        </div>
+
+        <div class="status-strip" aria-label="Версии и состояние приложения">
+          <article class="status-card">
+            <span class="status-label">Фронтенд</span>
+            <strong class="status-value">v<span data-frontend-version>1.0.0</span></strong>
+            <span class="status-note">Object Storage</span>
+          </article>
+          <article class="status-card" id="backend-card">
+            <span class="status-label">Последний ответ бэкенда</span>
+            <strong class="status-value" id="backend-replica">—</strong>
+            <span class="status-note">версия <span id="backend-version">—</span></span>
+          </article>
+          <article class="status-card">
+            <span class="status-label">Маршрутизация</span>
+            <strong class="status-value">Canary 50/50</strong>
+            <span class="status-note">API Gateway → реплика A / B</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="architecture" aria-label="Архитектура приложения">
+        <div class="arch-node">
+          <span class="arch-tag">01 · Frontend</span>
+          <strong>Object Storage</strong>
+          <small>index.html · app.js · styles.css</small>
+        </div>
+        <span class="arch-arrow" aria-hidden="true">→</span>
+        <div class="arch-node arch-node-accent">
+          <span class="arch-tag">02 · Entrypoint</span>
+          <strong>API Gateway</strong>
+          <small>HTTPS · canary 50 / 50</small>
+        </div>
+        <span class="arch-arrow" aria-hidden="true">→</span>
+        <div class="arch-node">
+          <span class="arch-tag">03 · Compute</span>
+          <strong>Cloud Functions</strong>
+          <small>реплика A · v1.0.0 / реплика B · v1.0.1</small>
+        </div>
+        <span class="arch-arrow" aria-hidden="true">→</span>
+        <div class="arch-node">
+          <span class="arch-tag">04 · Storage</span>
+          <strong>Serverless YDB</strong>
+          <small>таблица messages</small>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <section class="panel form-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Новая запись</p>
+                <h2>Оставить сообщение</h2>
+              </div>
+              <span class="panel-index">01</span>
+            </div>
+            <form id="message-form" novalidate>
+              <label class="field">
+                <span>Имя</span>
+                <input id="author" name="author" type="text" maxlength="80" autocomplete="name" placeholder="Как вас подписать?" required>
+              </label>
+              <label class="field">
+                <span class="field-row">
+                  <span>Сообщение</span>
+                  <span class="counter"><span id="char-count">0</span>/1000</span>
+                </span>
+                <textarea id="text" name="text" rows="5" maxlength="1000" placeholder="Коротко о главном…" required></textarea>
+              </label>
+              <div class="form-actions">
+                <button class="button button-primary" type="submit" id="submit-button">
+                  <span>Отправить в YDB</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+                <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel probe-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Диагностика</p>
+                <h2>Проверка реплик</h2>
+              </div>
+              <span class="panel-index">02</span>
+            </div>
+            <p class="panel-text">
+              Отправляет 12 запросов через API Gateway. Каждый ответ содержит имя реплики
+              и версию бэкенда, которые его обработали.
+            </p>
+            <button class="button button-secondary" type="button" id="probe-button">
+              <span>Проверить распределение</span>
+              <span aria-hidden="true">⌁</span>
+            </button>
+            <div class="probe-result" id="probe-result" aria-live="polite">
+              <div class="probe-summary" id="probe-summary">Запустите проверку, чтобы увидеть работу canary-релиза.</div>
+              <div class="probe-chips" id="probe-chips"></div>
+            </div>
+          </section>
+        </aside>
+
+        <section class="panel messages-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Serverless YDB · таблица messages</p>
+              <h2>Сообщения гостей</h2>
+            </div>
+            <div class="messages-actions">
+              <span class="messages-count" id="messages-count">0 записей</span>
+              <button class="icon-button" type="button" id="refresh-button" title="Обновить список" aria-label="Обновить список">↻</button>
+            </div>
+          </div>
+
+          <div class="feed-status" id="feed-status" hidden></div>
+          <div class="messages-list" id="messages-list"></div>
+          <div class="empty-state" id="empty-state">
+            <span class="empty-mark" aria-hidden="true">✦</span>
+            <strong>Пока тихо</strong>
+            <p>Станьте первым гостем — сообщение сразу сохранится в Serverless YDB.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>Данные хранятся в Serverless YDB · фронтенд и бэкенд в Yandex Cloud</span>
+      <a href="https://github.com/Fridmak/yandex-serverless-guestbook" target="_blank" rel="noreferrer">Исходный код ↗</a>
+    </footer>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

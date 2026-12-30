@@ -1,0 +1,52 @@
+openapi: 3.0.0
+info:
+  title: Serverless Guestbook API
+  version: 1.0.0
+  description: Static frontend from Object Storage and two backend replicas behind a canary release.
+x-yc-apigateway:
+  variables:
+    function_id:
+      default: "__FUNCTION_ID_A__"
+      enum:
+        - "__FUNCTION_ID_A__"
+        - "__FUNCTION_ID_B__"
+paths:
+  /:
+    get:
+      operationId: index
+      x-yc-apigateway-integration:
+        type: object_storage
+        bucket: __BUCKET__
+        object: index.html
+        service_account_id: __SERVICE_ACCOUNT_ID__
+  /app.js:
+    get:
+      operationId: appJs
+      x-yc-apigateway-integration:
+        type: object_storage
+        bucket: __BUCKET__
+        object: app.js
+        service_account_id: __SERVICE_ACCOUNT_ID__
+  /styles.css:
+    get:
+      operationId: stylesCss
+      x-yc-apigateway-integration:
+        type: object_storage
+        bucket: __BUCKET__
+        object: styles.css
+        service_account_id: __SERVICE_ACCOUNT_ID__
+  /api/{proxy+}:
+    x-yc-apigateway-any-method:
+      operationId: api
+      parameters:
+        - name: proxy
+          in: path
+          required: true
+          schema:
+            type: string
+      x-yc-apigateway-integration:
+        type: cloud_functions
+        function_id: "${var.function_id}"
+        tag: "$latest"
+        service_account_id: __SERVICE_ACCOUNT_ID__
+        payload_format_version: "0.1"
